@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Skaner — Parfyum</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f5fa;--card:#ffffff;--card2:#eeeff7;--border:#dcdcef;
+  --text:#18182a;--muted:#6b6b8a;
+  --accent:#7c3aed;--pink:#db2777;
+  --success:#16a34a;--warn:#c97a00;--danger:#dc2626;--r:12px;
+  --shadow:0 1px 4px rgba(0,0,0,.07);
+}
+[data-theme="dark"]{
+  --bg:#0c0c14;--card:#13131f;--card2:#1a1a2a;--border:#1e1e30;
+  --text:#e4e4f0;--muted:#62627a;
+  --accent:#b57bee;--pink:#e879a0;
+  --success:#4ade80;--warn:#fbbf24;--danger:#f87171;
+  --shadow:0 1px 4px rgba(0,0,0,.4);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;overflow-x:hidden;transition:background .2s,color .2s}
+
+/* HEADER */
+header{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:11px 14px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;box-shadow:var(--shadow)
+}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(219,39,119,.1));
+  border:1px solid rgba(124,58,237,.2);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0
+}
+[data-theme="dark"] .header-icon{
+  background:linear-gradient(135deg,rgba(181,123,238,.2),rgba(232,121,160,.12));
+  border-color:rgba(181,123,238,.25)
+}
+header h1{font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header p{font-size:10px;color:var(--muted);margin-top:1px}
+.header-right{display:flex;align-items:center;gap:8px}
+.theme-btn{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--border);
+  background:var(--card2);color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:14px
+}
+.theme-btn:active{opacity:.7}
+.ws-pill{
+  display:flex;align-items:center;gap:5px;
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:20px;padding:4px 10px;font-size:11px;color:var(--muted)
+}
+.ws-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);transition:background .3s;flex-shrink:0}
+.ws-dot.on{background:var(--success)}.ws-dot.off{background:var(--danger)}
+
+/* PAGES */
+.page{padding:12px 14px 80px}
+
+/* ── SCANNER CARD ── */
+.scanner-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow)}
+.scan-hd{padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:var(--card2)}
+.scan-hd-ico{font-size:17px}
+.scan-hd-text{flex:1}
+.scan-hd-text strong{font-size:13px;font-weight:700;display:block}
+.scan-hd-text .scan-status{font-size:11px;color:var(--muted)}
+.scan-pill{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--card);border:1px solid var(--border);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.scan-pill.on{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.2);color:var(--success)}
+[data-theme="light"] .scan-pill.on{background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.2);color:var(--success)}
+
+/* Idle state */
+.scan-idle{
+  padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;
+  text-align:center;border-bottom:1px solid var(--border)
+}
+.pulse-ring{position:relative;width:72px;height:72px;display:flex;align-items:center;justify-content:center}
+.pulse-ring::before,.pulse-ring::after{
+  content:'';position:absolute;border-radius:50%;border:2px solid rgba(181,123,238,.25);
+  animation:pring 2s ease-out infinite
+}
+[data-theme="light"] .pulse-ring::before,
+[data-theme="light"] .pulse-ring::after{border-color:rgba(124,58,237,.2)}
+.pulse-ring::before{width:72px;height:72px}
+.pulse-ring::after{width:52px;height:52px;animation-delay:.35s;border-color:rgba(181,123,238,.15)}
+@keyframes pring{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.pulse-ico{
+  width:48px;height:48px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(181,123,238,.18),rgba(232,121,160,.1));
+  border:1px solid rgba(181,123,238,.2);
+  display:flex;align-items:center;justify-content:center;font-size:22px;z-index:1
+}
+[data-theme="light"] .pulse-ico{
+  background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(219,39,119,.06));
+  border-color:rgba(124,58,237,.15)
+}
+.idle-title{font-size:14px;font-weight:700}
+.idle-sub{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* Library reader area — NEVER hide with JS */
+#reader{width:100%!important;border:none!important;background:#000}
+#reader video{width:100%!important}
+#reader img{display:none!important}
+#reader__scan_region > img{display:none!important}
+#reader__dashboard{padding:8px 12px!important;background:var(--card2)!important;border-top:1px solid var(--border)!important}
+#reader__dashboard_section_swaplink{color:var(--accent)!important;font-size:12px!important}
+#reader__status_span{display:none!important}
+#html5-qrcode-button-camera-permission,
+#html5-qrcode-button-camera-start,
+#html5-qrcode-button-camera-stop,
+#reader__dashboard_section_csr > button{
+  background:rgba(181,123,238,.12)!important;border:1px solid rgba(181,123,238,.25)!important;
+  color:var(--accent)!important;padding:8px 16px!important;border-radius:8px!important;
+  font-size:13px!important;font-weight:600!important;cursor:pointer!important;font-family:inherit!important}
+#reader__dashboard_section_csr span{color:var(--muted)!important;font-size:12px!important}
+select#html5-qrcode-select-camera{
+  background:var(--card2)!important;border:1px solid var(--border)!important;
+  color:var(--text)!important;padding:6px 10px!important;border-radius:8px!important;
+  font-size:12px!important;font-family:inherit!important}
+
+/* Start button */
+.start-btn{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,rgba(181,123,238,.12),rgba(232,121,160,.07));
+  border:none;border-top:1px solid var(--border);
+  color:var(--accent);font-size:14px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .15s;font-family:inherit
+}
+.start-btn:active{background:rgba(181,123,238,.22)}
+[data-theme="light"] .start-btn{background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(219,39,119,.04))}
+
+/* TOAST */
+.toast{padding:11px 14px;border-radius:var(--r);font-size:13px;border-left:3px solid var(--muted);background:var(--card);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);display:none;align-items:center;gap:8px;margin-bottom:10px;box-shadow:var(--shadow)}
+.toast.ok{border-left-color:var(--success)}.toast.err{border-left-color:var(--danger)}.toast.warn{border-left-color:var(--warn)}
+
+/* BOTTOM NAV */
+.bot-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:8px 12px;display:flex;gap:8px;z-index:90}
+.bot-nav a{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.15);border-radius:8px;color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;gap:5px}
+[data-theme="dark"] .bot-nav a{background:rgba(181,123,238,.08);border-color:rgba(181,123,238,.15)}
+.bot-nav a:active{opacity:.7}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="header-icon">📷</div>
+    <div>
+      <h1>Parfyum Skaner</h1>
+      <p>Shtrix-kod skaneri</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Tema">🌙</button>
+    <div class="ws-pill">
+      <div class="ws-dot" id="ws-dot"></div>
+      <span id="ws-lbl">Ulanmoqda...</span>
+    </div>
+  </div>
+</header>
+
+<!-- SCAN -->
+<div class="page" id="page-scan">
+  <div id="toast-scan" class="toast"></div>
+
+  <div class="scanner-card">
+    <div class="scan-hd">
+      <div class="scan-hd-ico">🔍</div>
+      <div class="scan-hd-text">
+        <strong>Shtrix-kod skaneri</strong>
+        <div class="scan-status" id="scan-status">Bosing → kamera ochiladi</div>
+      </div>
+      <div class="scan-pill" id="scan-pill">Off</div>
+    </div>
+
+    <!-- Idle — shown before camera starts, hidden by JS when scanning -->
+    <div class="scan-idle" id="scan-idle">
+      <div class="pulse-ring">
+        <div class="pulse-ico">📷</div>
+      </div>
+      <div>
+        <div class="idle-title">Kamerani yoqing</div>
+        <div class="idle-sub">Mahsulot shtrix-kodini<br>kameraga tutib turing</div>
+      </div>
+    </div>
+
+    <!-- html5-qrcode injects here — NEVER hide with display:none -->
+    <div id="reader"></div>
+
+    <button class="start-btn" id="start-btn" onclick="startScanner()">
+      📷 Kamerani yoqish
+    </button>
+  </div>
+
+</div>
+
+
+<div class="bot-nav">
+  <a href="/">🖥 Desktop</a>
+  <a href="/skaner">🔄 Yangilash</a>
+</div>
+
+<script>
+// ── Theme ─────────────────────────────────────
+const savedTheme = localStorage.getItem('theme') || 'dark'
+document.documentElement.setAttribute('data-theme', savedTheme)
+document.getElementById('theme-btn').textContent = savedTheme === 'dark' ? '☀️' : '🌙'
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme')
+  const next = cur === 'dark' ? 'light' : 'dark'
+  document.documentElement.setAttribute('data-theme', next)
+  document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️' : '🌙'
+  localStorage.setItem('theme', next)
+}
+
+// ── WebSocket ──────────────────────────────────
+const wsProto = location.protocol === 'https:' ? 'wss' : 'ws'
+let ws = null, wsRetry = null
+let allProds = []
+
+function wsConnect() {
+  ws = new WebSocket(`${wsProto}://${location.host}/ws`)
+  ws.onopen = () => {
+    document.getElementById('ws-dot').className = 'ws-dot on'
+    document.getElementById('ws-lbl').textContent = 'Real-vaqt ✓'
+  }
+  ws.onclose = () => {
+    document.getElementById('ws-dot').className = 'ws-dot off'
+    document.getElementById('ws-lbl').textContent = 'Uzildi...'
+    clearTimeout(wsRetry)
+    wsRetry = setTimeout(wsConnect, 3000)
+  }
+  ws.onerror = () => ws.close()
+  ws.onmessage = (e) => {
+    try {
+      const msg = JSON.parse(e.data)
+      if (msg.type === 'data_update') loadProds()
+    } catch {}
+  }
+}
+
+function wsSend(msg) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg))
+}
+
+async function loadProds() {
+  try {
+    const r = await fetch('/api/data', { cache: 'no-cache' })
+    if (r.ok) { const d = await r.json(); allProds = d.products || [] }
+  } catch {}
+}
+
+// ── Toast ──────────────────────────────────────
+function showToast(text, type = 'ok') {
+  const el = document.getElementById('toast-scan')
+  const icons = { ok: '✅', err: '❌', warn: '⚠️' }
+  el.textContent = (icons[type] || '') + ' ' + text
+  el.className = `toast ${type}`
+  el.style.display = 'flex'
+  clearTimeout(el._t)
+  el._t = setTimeout(() => el.style.display = 'none', 3500)
+}
+
+function addToCart(pid) {
+  const p = allProds.find(x => x.id === pid)
+  if (!p) return
+  if (p.stock === 0) { showToast(`${p.name} — omborda yo'q`, 'warn'); return }
+  wsSend({ type: 'add_by_id', productId: pid })
+  showToast(`${p.name} savatga qo'shildi`)
+  navigator.vibrate && navigator.vibrate(60)
+}
+
+// ── Main barcode scanner ───────────────────────
+let _scanner = null, _scannerOn = false
+let _scanLocked = false
+
+function _lockScanner(ms = 2500) {
+  _scanLocked = true
+  const status = document.getElementById('scan-status')
+  if (status) status.textContent = '⏳ Keyingi tovarga o\'tkazing...'
+  setTimeout(() => {
+    _scanLocked = false
+    if (status && _scannerOn) status.textContent = '🟢 Skanerlashga tayyor'
+  }, ms)
+}
+
+function onBarcodeFound(code) {
+  if (_scanLocked) return
+  navigator.vibrate && navigator.vibrate([60, 30, 60])
+
+  const p = allProds.find(x => x.barcode === code)
+  if (p) { _lockScanner(7000); addToCart(p.id); return }
+
+  fetch(`/api/barcode/${encodeURIComponent(code)}`)
+    .then(r => r.json())
+    .then(res => {
+      if (res.found) {
+        _lockScanner(7000)
+        addToCart(res.product.id)
+      } else {
+        wsSend({ type: 'scan', barcode: code })
+      }
+    })
+    .catch(() => {
+      wsSend({ type: 'scan', barcode: code })
+    })
+}
+
+async function startScanner() {
+  if (_scannerOn) return
+  _scannerOn = true
+  document.getElementById('start-btn').style.display = 'none'
+  document.getElementById('scan-idle').style.display = 'none'
+  document.getElementById('scan-status').textContent = 'Kamera ochilmoqda...'
+
+  try {
+    _scanner = new Html5Qrcode('reader')
+    const devices = await Html5Qrcode.getCameras()
+    if (!devices || !devices.length) { resetScanBtn('Kamera topilmadi'); return }
+    const cam = devices.find(d => /back|rear|environment/i.test(d.label)) || devices[devices.length - 1]
+
+    await _scanner.start(
+      cam.id,
+      { fps: 10, qrbox: { width: 260, height: 180 }, aspectRatio: 1.5,
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.ITF
+        ]
+      },
+      code => onBarcodeFound(code),
+      () => {}
+    )
+    document.getElementById('scan-status').textContent = '🟢 Skanerlashga tayyor'
+    document.getElementById('scan-pill').textContent = 'On'
+    document.getElementById('scan-pill').className = 'scan-pill on'
+  } catch (e) {
+    const msg = e?.message?.includes('Permission') ? 'Kamera ruxsati berilmadi'
+              : e?.message?.includes('NotFound') ? 'Kamera topilmadi'
+              : (e?.message||'Kamera xato').slice(0, 50)
+    resetScanBtn(msg)
+    showToast(msg, 'err', 'scan')
+  }
+}
+
+function resetScanBtn(msg = '') {
+  _scannerOn = false
+  document.getElementById('start-btn').style.display = 'flex'
+  document.getElementById('scan-idle').style.display = 'flex'
+  document.getElementById('scan-pill').textContent = 'Off'
+  document.getElementById('scan-pill').className = 'scan-pill'
+  if (msg) document.getElementById('scan-status').textContent = '❌ ' + msg
+  else document.getElementById('scan-status').textContent = 'Bosing → kamera ochiladi'
+}
+
+// Init
+wsConnect()
+loadProds()
+</script>
+</body>
+</html>

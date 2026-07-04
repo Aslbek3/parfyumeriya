@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kirim — Parfyum</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f0f0f7;--card:#ffffff;--card2:#eaeaf5;--border:#d8d8ec;
+  --text:#16162a;--muted:#6060888;--accent:#7c3aed;--accentl:rgba(124,58,237,.1);
+  --success:#16a34a;--warn:#b45309;--danger:#dc2626;--r:12px;
+  --shadow:0 2px 8px rgba(0,0,0,.08)
+}
+[data-theme="dark"]{
+  --bg:#09090f;--card:#111118;--card2:#17172199;--border:#1c1c2c;
+  --text:#e2e2f0;--muted:#5c5c78;--accent:#a78bfa;--accentl:rgba(167,139,250,.12);
+  --success:#4ade80;--warn:#fbbf24;--danger:#f87171;
+  --shadow:0 2px 12px rgba(0,0,0,.4)
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+
+/* ─── Header ─── */
+.hdr{background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;
+     display:flex;align-items:center;justify-content:space-between;
+     position:sticky;top:0;z-index:200;gap:8px}
+.hdr-l{display:flex;align-items:center;gap:10px;min-width:0}
+.hdr-ico{width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(219,39,119,.12));
+  border:1px solid rgba(124,58,237,.22);display:flex;align-items:center;justify-content:center;font-size:18px}
+[data-theme="dark"] .hdr-ico{background:linear-gradient(135deg,rgba(167,139,250,.2),rgba(232,121,160,.12));border-color:rgba(167,139,250,.25)}
+.hdr-title{font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--accent),#db2777);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.hdr-sub{font-size:11px;color:var(--muted)}
+.hdr-r{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+/* ─── WS pill ─── */
+.ws-pill{display:flex;align-items:center;gap:5px;background:var(--card2);
+  border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--muted)}
+.ws-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);transition:background .3s}
+.ws-dot.on{background:var(--success)}.ws-dot.off{background:var(--danger)}
+
+/* ─── Icon btn ─── */
+.ibtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--card2);
+  color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ibtn:active{opacity:.7}
+
+/* ─── Page ─── */
+.page{padding:14px 16px 90px;max-width:720px;margin:0 auto}
+
+/* ─── Card ─── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:11px;display:flex;align-items:center;gap:6px}
+
+/* ─── Form ─── */
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input,select,textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--border);
+  border-radius:8px;background:var(--card2);color:var(--text);
+  font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:58px}
+.fg{margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ─── Scan row ─── */
+.scan-row{display:flex;gap:7px;align-items:stretch}
+.scan-row input{flex:1}
+.scan-row .btn{flex-shrink:0}
+
+/* ─── Btn ─── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;
+  cursor:pointer;border:1px solid transparent;font-family:inherit;transition:opacity .12s,transform .1s}
+.btn:active{opacity:.8;transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-sec{background:var(--card2);border-color:var(--border);color:var(--text)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:7px 12px;font-size:12px}
+.btn-xs{padding:5px 9px;font-size:11px}
+
+/* ─── Items table ─── */
+.item-header{display:grid;grid-template-columns:1fr 70px 90px 80px 30px;
+  gap:6px;padding:6px 10px;font-size:11px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.item-row{display:grid;grid-template-columns:1fr 70px 90px 80px 30px;
+  gap:6px;padding:8px 10px;align-items:center;border-radius:8px;
+  transition:background .15s;animation:rowIn .2s ease}
+.item-row:hover{background:var(--card2)}
+.item-row+.item-row{border-top:1px solid var(--border)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.item-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-brand{font-size:11px;color:var(--muted)}
+.item-input{padding:6px 8px;border-radius:6px;font-size:13px;text-align:center}
+.item-total{font-size:12px;font-weight:700;color:var(--accent);text-align:right;white-space:nowrap}
+.item-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:6px;transition:background .12s,color .12s}
+.item-del:hover{background:rgba(220,38,38,.12);color:var(--danger)}
+
+/* ─── Flash animation for WS received ─── */
+.item-row.flash{animation:flashIn .5s ease}
+@keyframes flashIn{0%{background:var(--accentl)}100%{background:transparent}}
+
+/* ─── Summary bar ─── */
+.summary{display:flex;gap:10px;flex-wrap:wrap}
+.sum-card{flex:1;min-width:100px;background:var(--card2);border:1px solid var(--border);
+  border-radius:10px;padding:10px 14px;text-align:center}
+.sum-val{font-size:18px;font-weight:800;color:var(--accent)}
+.sum-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ─── Empty ─── */
+.empty{text-align:center;padding:28px 20px;color:var(--muted)}
+.empty-ico{font-size:36px;margin-bottom:8px}
+.empty p{font-size:13px}
+
+/* ─── Toast ─── */
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);
+  background:var(--card);border:1px solid var(--border);border-radius:11px;
+  padding:10px 16px;font-size:13px;display:none;align-items:center;gap:8px;
+  z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.2);min-width:220px;max-width:90vw;
+  border-left:3px solid var(--muted)}
+.toast.show{display:flex}.toast.ok{border-left-color:var(--success)}
+.toast.err{border-left-color:var(--danger)}.toast.inf{border-left-color:var(--accent)}
+
+/* ─── Bottom bar ─── */
+.botbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);
+  border-top:1px solid var(--border);padding:10px 16px;display:flex;gap:8px;z-index:150}
+.botbar .btn{flex:1}
+.botbar .btn-back{flex:0 0 auto;padding:9px 14px}
+
+/* ─── Camera modal ─── */
+.cam-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);
+  z-index:10000;align-items:center;justify-content:center}
+.cam-overlay.open{display:flex}
+.cam-modal{background:var(--card);border-radius:16px;padding:16px;width:min(400px,95vw)}
+.cam-modal-hdr{font-size:14px;font-weight:700;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between}
+#cam-reader{border-radius:8px;overflow:hidden;background:#000;min-height:200px}
+#cam-reader video{width:100%!important}
+#cam-reader img{display:none!important}
+.cam-info{font-size:12px;color:var(--muted);margin-top:8px;text-align:center;min-height:18px}
+.x-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);
+  background:var(--card2);color:var(--muted);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center}
+
+/* ─── Scanner mode (full page) ─── */
+#skaner-view{display:none;flex-direction:column;min-height:100vh}
+#skaner-view.active{display:flex}
+.sk-hdr{background:var(--card);border-bottom:1px solid var(--border);padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between}
+.sk-hdr-title{font-size:15px;font-weight:700;color:var(--text)}
+.sk-body{flex:1;display:flex;flex-direction:column;padding:12px}
+#sk-reader{flex:1;border-radius:12px;overflow:hidden;background:#000;min-height:260px;max-height:60vh}
+#sk-reader video{width:100%!important;height:100%!important;object-fit:cover}
+#sk-reader img{display:none!important}
+.sk-status{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:14px;margin-top:10px;text-align:center}
+.sk-last{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;min-height:20px}
+.sk-count{font-size:24px;font-weight:800;color:var(--accent)}
+.sk-count-lbl{font-size:11px;color:var(--muted)}
+.sk-feedback{font-size:12px;color:var(--muted);margin-top:6px}
+.sk-pulse{animation:pulse .4s ease}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+/* ─── Skaner link chip ─── */
+.sk-link-card{background:var(--accentl);border:1px solid rgba(124,58,237,.2);
+  border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;
+  margin-bottom:10px;cursor:pointer;text-decoration:none;color:var(--text)}
+.sk-link-card:hover{opacity:.85}
+.sk-link-ico{font-size:22px;flex-shrink:0}
+.sk-link-text{font-size:12px;font-weight:600}
+.sk-link-url{font-size:11px;color:var(--accent);word-break:break-all;margin-top:1px}
+
+select option{background:var(--card)}
+
+@media(max-width:540px){
+  .item-header{display:none}
+  .item-row{grid-template-columns:1fr auto auto;grid-template-rows:auto auto}
+  .item-row .item-name-wrap{grid-column:1;grid-row:1}
+  .item-row .item-total{grid-column:2;grid-row:1;align-self:center}
+  .item-row .item-del{grid-column:3;grid-row:1;align-self:center}
+  .item-row .item-input-wrap{grid-column:1/-1;grid-row:2;display:flex;gap:8px}
+  .item-row .item-input-wrap .fg{flex:1;margin-bottom:0}
+  .item-row .item-input{width:100%}
+  .g2{grid-template-columns:1fr}
+  .page{padding:10px 12px 86px}
+}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ══════════ DESKTOP VIEW ══════════ -->
+<div id="desktop-view">
+
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="hdr-ico">📥</div>
+    <div>
+      <div class="hdr-title">Kirim kiritish</div>
+      <div class="hdr-sub">Tovar kelishi</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <button class="ibtn" onclick="toggleTheme()" id="theme-btn" title="Mavzu">☀️</button>
+    <div class="ws-pill"><div class="ws-dot" id="ws-dot"></div><span id="ws-lbl">...</span></div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- Scanner link chip -->
+  <a id="sk-link" class="sk-link-card" href="" target="_blank" onclick="return false" title="Telefon skanerini ochish">
+    <span class="sk-link-ico">📱</span>
+    <div>
+      <div class="sk-link-text">Telefon orqali skanerlash</div>
+      <div class="sk-link-url" id="sk-link-url">...</div>
+    </div>
+    <span style="margin-left:auto;font-size:11px;color:var(--muted)">Bosing →</span>
+  </a>
+
+  <!-- Barcode input -->
+  <div class="card">
+    <div class="card-title">🔍 Shtrix-kod</div>
+    <div class="scan-row">
+      <input type="text" id="bc-inp" placeholder="Skanerlang yoki kod kiriting..." inputmode="numeric"
+             autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();bcAdd()}">
+      <button class="btn btn-sec btn-sm" onclick="openCam()" title="Kamera">📷</button>
+      <button class="btn btn-primary btn-sm" onclick="bcAdd()">Qo'sh</button>
+    </div>
+  </div>
+
+  <!-- Items list -->
+  <div class="card" id="items-card">
+    <div class="card-title">
+      📋 Tovarlar
+      <button class="btn btn-sec btn-xs" style="margin-left:auto" onclick="addManualRow()">+ Qo'lda</button>
+    </div>
+    <div class="item-header">
+      <span>Mahsulot</span><span style="text-align:center">Miqdor</span>
+      <span style="text-align:center">Tan / Sotish narx</span><span style="text-align:right">Jami</span><span></span>
+    </div>
+    <div id="rows"></div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary" id="summary" style="display:none;margin-bottom:10px">
+    <div class="sum-card">
+      <div class="sum-val" id="s-qty">0</div>
+      <div class="sum-lbl">Jami dona</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-val" id="s-cost">0</div>
+      <div class="sum-lbl">Tan narxda (so'm)</div>
+    </div>
+  </div>
+
+  <!-- Meta -->
+  <div class="card">
+    <div class="card-title">📋 Qo'shimcha</div>
+    <div class="fg"><label>Ta'minotchi</label><input id="supplier" placeholder="Yetkazuvchi ismi..."></div>
+    <div class="fg"><label>Izoh</label><textarea id="note" placeholder="Qo'shimcha izoh..."></textarea></div>
+  </div>
+
+</div><!-- /page -->
+
+<div class="botbar">
+  <a href="/" class="btn btn-sec btn-back">← Orqaga</a>
+  <button class="btn btn-sec" onclick="clearAll()" id="clear-btn">🗑 Tozalash</button>
+  <button class="btn btn-primary" onclick="saveKirim()" id="save-btn">💾 Saqlash</button>
+</div>
+
+</div><!-- /desktop-view -->
+
+
+<!-- ══════════ SCANNER VIEW ══════════ -->
+<div id="skaner-view">
+  <div class="sk-hdr">
+    <div>
+      <div style="font-size:15px;font-weight:700">📷 Kirim skaneri</div>
+      <div style="font-size:11px;color:var(--muted)">Tovarlarni skanerlang</div>
+    </div>
+    <div class="ws-pill"><div class="ws-dot" id="sk-ws-dot"></div><span id="sk-ws-lbl">...</span></div>
+  </div>
+  <div class="sk-body">
+    <div id="sk-reader"></div>
+    <div class="sk-status">
+      <div class="sk-last" id="sk-last">—</div>
+      <div class="sk-count" id="sk-count">0</div>
+      <div class="sk-count-lbl">ta tovar skanerlandi</div>
+      <div class="sk-feedback" id="sk-feedback">Shtrix-kodni kameraga tutib turing</div>
+    </div>
+    <a href="/kirim" class="btn btn-sec" style="margin-top:10px;width:100%;justify-content:center">
+      ← Kirim sahifasiga qaytish
+    </a>
+  </div>
+</div>
+
+
+<!-- Camera modal (desktop cam scan) -->
+<div class="cam-overlay" id="cam-overlay">
+  <div class="cam-modal">
+    <div class="cam-modal-hdr">
+      <span>📷 Kamera skaneri</span>
+      <button class="x-btn" onclick="closeCam()">×</button>
+    </div>
+    <div id="cam-reader"></div>
+    <div class="cam-info" id="cam-info">Kamera ochilmoqda...</div>
+    <button class="btn btn-sec btn-sm" style="width:100%;margin-top:10px" onclick="closeCam()">Yopish</button>
+  </div>
+</div>
+
+
+<script>
+/* ─── Mode detection ─── */
+const MODE = location.hash === '#skaner' ? 'skaner' : 'desktop'
+if (MODE === 'skaner') {
+  document.getElementById('desktop-view').style.display = 'none'
+  document.getElementById('skaner-view').classList.add('active')
+  document.title = 'Kirim Skaneri'
+}
+
+/* ─── Theme ─── */
+const _th = localStorage.getItem('theme') || 'dark'
+document.documentElement.setAttribute('data-theme', _th)
+const _tbtn = document.getElementById('theme-btn')
+if (_tbtn) _tbtn.textContent = _th === 'dark' ? '☀️' : '🌙'
+function toggleTheme() {
+  const c = document.documentElement.getAttribute('data-theme')
+  const n = c === 'dark' ? 'light' : 'dark'
+  document.documentElement.setAttribute('data-theme', n)
+  if (_tbtn) _tbtn.textContent = n === 'dark' ? '☀️' : '🌙'
+  localStorage.setItem('theme', n)
+}
+
+/* ─── Toast ─── */
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast')
+  const ico = { ok: '✅', err: '❌', inf: 'ℹ️' }
+  el.textContent = (ico[type] || '') + ' ' + msg
+  el.className = 'toast show ' + type
+  clearTimeout(el._t)
+  el._t = setTimeout(() => el.classList.remove('show'), 3000)
+}
+
+/* ─── Data ─── */
+let prods = []
+async function loadData() {
+  try {
+    const r = await fetch('/api/data', { cache: 'no-cache' })
+    const d = await r.json()
+    prods = d.products || []
+  } catch { toast('Ma\'lumot yuklanmadi', 'err') }
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2) }
+function num(n) { return Math.round(n || 0).toLocaleString('uz-UZ') }
+function findProd(id) { return prods.find(p => p.id === id) }
+
+/* ─── WebSocket ─── */
+let ws = null
+const wsStatus = (dot, lbl, on) => {
+  const d = document.getElementById(dot), l = document.getElementById(lbl)
+  if (d) { d.className = 'ws-dot ' + (on ? 'on' : 'off') }
+  if (l) l.textContent = on ? 'Ulandi' : 'Uzildi'
+}
+function wsConnect() {
+  const url = (location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/ws'
+  ws = new WebSocket(url)
+  ws.onopen = () => {
+    wsStatus('ws-dot', 'ws-lbl', true)
+    wsStatus('sk-ws-dot', 'sk-ws-lbl', true)
+  }
+  ws.onclose = () => {
+    wsStatus('ws-dot', 'ws-lbl', false)
+    wsStatus('sk-ws-dot', 'sk-ws-lbl', false)
+    setTimeout(wsConnect, 3000)
+  }
+  ws.onerror = () => ws.close()
+  ws.onmessage = e => {
+    try {
+      const m = JSON.parse(e.data)
+      if (m.type === 'data_update') loadData()
+      if (m.type === 'kirim_update' && MODE === 'desktop') onKirimUpdate(m.items || [])
+      if (m.type === 'kirim_scan' && MODE === 'desktop') onKirimScan(m.barcode)
+    } catch {}
+  }
+}
+function wsSend(obj) {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj))
+}
+
+/* ─── Items state ─── */
+let items = []  // [{id, pid, pname, pbrand, qty, cost, sell}]
+
+function syncState() {
+  wsSend({ type: 'kirim_update', items: items.map(i => ({ id: i.id, pid: i.pid, pname: i.pname, pbrand: i.pbrand, qty: i.qty, cost: i.cost, sell: i.sell })) })
+}
+
+function onKirimUpdate(incoming) {
+  // Only apply if we have an empty list (tab just opened / another device is leading)
+  if (items.length === 0 && incoming.length > 0) {
+    items = incoming.map(i => ({ ...i }))
+    renderItems()
+  }
+}
+
+function onKirimScan(barcode) {
+  const p = prods.find(x => x.barcode === barcode)
+  if (!p) { toast('"' + barcode + '" — mahsulot topilmadi', 'err'); return }
+  addItem(p.id, 1, p.costPrice || 0, true)
+}
+
+/* ─── Render ─── */
+function renderItems() {
+  const el = document.getElementById('rows')
+  const sum = document.getElementById('summary')
+  const sqty = document.getElementById('s-qty')
+  const scost = document.getElementById('s-cost')
+  if (!el) return
+
+  if (!items.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-ico">📦</div><p>Tovar qo'shilmagan</p><p style="font-size:11px;margin-top:4px">Skanerlang yoki qo'lda qo'shing</p></div>`
+    if (sum) sum.style.display = 'none'
+    return
+  }
+
+  el.innerHTML = items.map(it => {
+    const total = (it.qty || 0) * (it.cost || 0)
+    return `
+    <div class="item-row" id="ir-${it.id}">
+      <div class="item-name-wrap">
+        <div class="item-name">${it.pname || '—'}</div>
+        ${it.pbrand ? `<div class="item-brand">${it.pbrand}</div>` : ''}
+      </div>
+      <div class="item-input-wrap">
+        <div class="fg">
+          <label style="font-size:10px">Miqdor</label>
+          <input class="item-input" type="number" value="${it.qty || 1}" min="1" inputmode="numeric"
+                 onchange="updItem('${it.id}','qty',+this.value)"
+                 oninput="updItem('${it.id}','qty',+this.value)">
+        </div>
+        <div class="fg">
+          <label style="font-size:10px">Tan narx</label>
+          <input class="item-input" type="number" value="${it.cost || ''}" placeholder="0" inputmode="numeric"
+                 onchange="updItem('${it.id}','cost',+this.value)"
+                 oninput="updItem('${it.id}','cost',+this.value)">
+        </div>
+        <div class="fg">
+          <label style="font-size:10px">Sotish narx</label>
+          <input class="item-input" type="number" value="${it.sell || ''}" placeholder="0" inputmode="numeric"
+                 onchange="updItem('${it.id}','sell',+this.value)"
+                 oninput="updItem('${it.id}','sell',+this.value)">
+        </div>
+      </div>
+      <div class="item-total">${total > 0 ? num(total) : '—'}</div>
+      <button class="item-del" onclick="delItem('${it.id}')">×</button>
+    </div>`
+  }).join('')
+
+  // Summary
+  const totalQty = items.reduce((a, i) => a + (i.qty || 0), 0)
+  const totalCost = items.reduce((a, i) => a + (i.qty || 0) * (i.cost || 0), 0)
+  if (sum) sum.style.display = 'flex'
+  if (sqty) sqty.textContent = totalQty
+  if (scost) scost.textContent = num(totalCost)
+}
+
+function updItem(id, field, val) {
+  const it = items.find(x => x.id === id)
+  if (it) { it[field] = val; renderTotal() }
+}
+
+function renderTotal() {
+  const totalQty = items.reduce((a, i) => a + (i.qty || 0), 0)
+  const totalCost = items.reduce((a, i) => a + (i.qty || 0) * (i.cost || 0), 0)
+  const sqty = document.getElementById('s-qty')
+  const scost = document.getElementById('s-cost')
+  const sum = document.getElementById('summary')
+  if (sum) sum.style.display = items.length ? 'flex' : 'none'
+  if (sqty) sqty.textContent = totalQty
+  if (scost) scost.textContent = num(totalCost)
+  // Update totals in rows
+  items.forEach(it => {
+    const tot = document.querySelector(`#ir-${it.id} .item-total`)
+    if (tot) tot.textContent = (it.qty && it.cost) ? num(it.qty * it.cost) : '—'
+  })
+}
+
+function addItem(pid, qty, cost, flash) {
+  const p = findProd(pid)
+  if (!p) return
+  // Check if already exists
+  const ex = items.find(i => i.pid === pid)
+  if (ex) {
+    ex.qty = (ex.qty || 0) + qty
+    renderItems()
+    const row = document.getElementById('ir-' + ex.id)
+    if (row && flash) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash') }
+    toast(p.name + ' — miqdor oshirildi', 'inf')
+  } else {
+    const item = { id: uid(), pid, pname: p.name, pbrand: p.brand || '', qty, cost: cost || p.costPrice || 0, sell: p.sellPrice || 0 }
+    items.push(item)
+    renderItems()
+    if (flash) {
+      setTimeout(() => {
+        const row = document.getElementById('ir-' + item.id)
+        if (row) { row.classList.add('flash') }
+      }, 50)
+    }
+    toast(p.name + ' qo\'shildi')
+  }
+  syncState()
+}
+
+function delItem(id) {
+  items = items.filter(i => i.id !== id)
+  renderItems()
+  syncState()
+}
+
+function addManualRow() {
+  const item = { id: uid(), pid: '', pname: '', pbrand: '', qty: 1, cost: 0 }
+  items.push(item)
+  // Render manual row with select
+  renderManualRow(item)
+}
+
+function renderManualRow(item) {
+  const el = document.getElementById('rows')
+  const empty = el.querySelector('.empty')
+  if (empty) empty.remove()
+  const div = document.createElement('div')
+  div.className = 'item-row'
+  div.id = 'ir-' + item.id
+  div.style.display = 'block'
+  div.style.padding = '10px'
+  div.innerHTML = `
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+      <select style="flex:1" id="ms-${item.id}" onchange="manualSelect('${item.id}')">
+        <option value="">— Mahsulot tanlang —</option>
+        ${prods.map(p => `<option value="${p.id}">${p.name}${p.brand ? ' ('+p.brand+')' : ''} · ${p.stock} dona</option>`).join('')}
+      </select>
+      <button class="item-del" onclick="delItem('${item.id}')">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="fg" style="margin-bottom:0"><label>Miqdor</label>
+        <input type="number" value="1" min="1" inputmode="numeric" id="mq-${item.id}"
+               oninput="updItem('${item.id}','qty',+this.value)"></div>
+      <div class="fg" style="margin-bottom:0"><label>Tan narx</label>
+        <input type="number" placeholder="0" inputmode="numeric" id="mc-${item.id}"
+               oninput="updItem('${item.id}','cost',+this.value)"></div>
+      <div class="fg" style="margin-bottom:0"><label>Sotish narx</label>
+        <input type="number" placeholder="0" inputmode="numeric" id="mse-${item.id}"
+               oninput="updItem('${item.id}','sell',+this.value)"></div>
+    </div>`
+  el.appendChild(div)
+  document.getElementById('summary').style.display = items.length ? 'flex' : 'none'
+  document.getElementById(`ms-${item.id}`).focus()
+}
+
+function manualSelect(id) {
+  const sel = document.getElementById('ms-' + id)
+  if (!sel) return
+  const pid = sel.value
+  const it = items.find(x => x.id === id)
+  if (!it) return
+  it.pid = pid
+  const p = findProd(pid)
+  if (p) {
+    it.pname = p.name; it.pbrand = p.brand || ''
+    const ci = document.getElementById('mc-' + id)
+    if (ci && !ci.value) { ci.value = p.costPrice || ''; it.cost = p.costPrice || 0 }
+    const si = document.getElementById('mse-' + id)
+    if (si && !si.value) { si.value = p.sellPrice || ''; it.sell = p.sellPrice || 0 }
+  }
+  syncState()
+}
+
+/* ─── Barcode input ─── */
+function bcAdd() {
+  const inp = document.getElementById('bc-inp')
+  const code = inp.value.trim()
+  if (!code) return
+  const p = prods.find(x => x.barcode === code)
+  if (!p) { toast('"' + code + '" — mahsulot topilmadi', 'err'); inp.value = ''; inp.focus(); return }
+  addItem(p.id, 1, p.costPrice || 0, true)
+  inp.value = ''
+  setTimeout(() => inp.focus(), 80)
+}
+
+/* ─── Desktop camera ─── */
+let _cam = null, _camOn = false
+function openCam() {
+  document.getElementById('cam-overlay').classList.add('open')
+  _cam = new Html5Qrcode('cam-reader')
+  Html5Qrcode.getCameras().then(devices => {
+    if (!devices?.length) { document.getElementById('cam-info').textContent = '❌ Kamera topilmadi'; return }
+    const cam = devices.find(d => /back|rear|environment/i.test(d.label)) || devices[devices.length - 1]
+    _camOn = true
+    return _cam.start(cam.id,
+      { fps: 10, qrbox: { width: 240, height: 150 }, formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E] },
+      code => {
+        navigator.vibrate?.([60, 30, 60])
+        closeCam().then(() => {
+          document.getElementById('bc-inp').value = code
+          bcAdd()
+        })
+      }, () => {})
+  })
+  .then(() => { document.getElementById('cam-info').textContent = '🟢 Shtrix-kodni kameraga tutib turing' })
+  .catch(e => { document.getElementById('cam-info').textContent = '❌ ' + (e?.message || 'Kamera xato') })
+}
+async function closeCam() {
+  if (_cam && _camOn) { try { await _cam.stop() } catch {}; _camOn = false; _cam = null }
+  document.getElementById('cam-overlay').classList.remove('open')
+  document.getElementById('cam-reader').innerHTML = ''
+}
+
+/* ─── Save ─── */
+async function saveKirim() {
+  const toSave = items.filter(i => i.pid && i.qty > 0)
+  if (!toSave.length) { toast('Hech narsa kiritilmadi', 'err'); return }
+  const btn = document.getElementById('save-btn')
+  btn.disabled = true; btn.textContent = '⏳ Saqlanmoqda...'
+  try {
+    const r = await fetch('/api/data', { cache: 'no-cache' })
+    const data = await r.json()
+    const supplier = document.getElementById('supplier')?.value?.trim() || ''
+    const note = document.getElementById('note')?.value?.trim() || ''
+    const now = Date.now()
+    let saved = 0
+    for (const it of toSave) {
+      const p = data.products?.find(x => x.id === it.pid)
+      if (!p) continue
+      p.stock = (p.stock || 0) + it.qty
+      if (it.cost > 0) p.costPrice = it.cost
+      if (it.sell > 0) p.sellPrice = it.sell
+      data.stockins = data.stockins || []
+      data.stockins.push({ id: uid(), pid: it.pid, pname: it.pname, qty: it.qty, cost: it.cost || 0, sell: it.sell || 0, supplier, note, createdAt: now })
+      saved++
+    }
+    await fetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    toast(saved + ' ta mahsulot kirim qilindi ✅')
+    items = []
+    renderItems()
+    syncState()
+    document.getElementById('supplier').value = ''
+    document.getElementById('note').value = ''
+    await loadData()
+  } catch (e) { toast('Xato: ' + e.message, 'err') }
+  btn.disabled = false; btn.textContent = '💾 Saqlash'
+}
+
+function clearAll() {
+  if (!items.length) return
+  if (!confirm(items.length + ' ta tovarni ro\'yxatdan o\'chirmoqchimisiz?')) return
+  items = []
+  renderItems()
+  syncState()
+}
+
+/* ─── Scanner link ─── */
+function initScannerLink() {
+  // Joriy sahifa qaysi domen/protokolda ochilgan bo'lsa, o'shani ishlatamiz
+  const url = location.origin + '/kirim#skaner'
+  const el = document.getElementById('sk-link-url')
+  if (el) el.textContent = url
+  const a = document.getElementById('sk-link')
+  if (a) {
+    a.href = url
+    a.onclick = () => { window.open(url, '_blank'); return false }
+  }
+}
+
+/* ─── Mobile scanner mode ─── */
+function initSkaner() {
+  let scanCount = 0
+  const scanner = new Html5Qrcode('sk-reader')
+  Html5Qrcode.getCameras().then(devices => {
+    if (!devices?.length) {
+      document.getElementById('sk-feedback').textContent = '❌ Kamera topilmadi'
+      return
+    }
+    const cam = devices.find(d => /back|rear|environment/i.test(d.label)) || devices[devices.length - 1]
+    return scanner.start(cam.id,
+      { fps: 12, qrbox: { width: 260, height: 160 }, formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E] },
+      code => {
+        navigator.vibrate?.([80, 40, 80])
+        scanCount++
+        wsSend({ type: 'kirim_scan', barcode: code })
+        const lastEl = document.getElementById('sk-last')
+        const countEl = document.getElementById('sk-count')
+        if (lastEl) { lastEl.textContent = code; lastEl.classList.remove('sk-pulse'); void lastEl.offsetWidth; lastEl.classList.add('sk-pulse') }
+        if (countEl) { countEl.textContent = scanCount; countEl.classList.remove('sk-pulse'); void countEl.offsetWidth; countEl.classList.add('sk-pulse') }
+        document.getElementById('sk-feedback').textContent = '✅ Yuborildi — keyingisini skanerlang'
+        setTimeout(() => { document.getElementById('sk-feedback').textContent = 'Shtrix-kodni kameraga tutib turing' }, 1800)
+      }, () => {})
+  })
+  .then(() => { document.getElementById('sk-feedback').textContent = '🟢 Shtrix-kodni kameraga tutib turing' })
+  .catch(e => { document.getElementById('sk-feedback').textContent = '❌ ' + (e?.message || 'Kamera xato') })
+}
+
+/* ─── Init ─── */
+wsConnect()
+if (MODE === 'desktop') {
+  loadData().then(() => { renderItems(); initScannerLink() })
+  setTimeout(() => document.getElementById('bc-inp')?.focus(), 300)
+} else {
+  initSkaner()
+}
+</script>
+</body>
+</html>
